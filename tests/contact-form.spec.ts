@@ -97,6 +97,21 @@ test.describe('Contact form: on the server (form bypassed)', { tag: '@contact' }
     expect((await response.json()).errors).toMatchObject({ name: expect.any(String), message: expect.any(String) });
   });
 
+  // Boundary values: the message must be 10 to 2000 characters, so test both edges
+  for (const length of [10, 2000]) {
+    test(`accepts a message of exactly ${length} characters`, async ({ request }) => {
+      const response = await request.post('/api/contact', {
+        data: { ...validMessage, message: 'a'.repeat(length) },
+      });
+      expect(response.status()).toBe(200);
+    });
+  }
+
+  test('rejects a message of 9 characters', async ({ request }) => {
+    const response = await request.post('/api/contact', { data: { ...validMessage, message: 'a'.repeat(9) } });
+    expect(response.status()).toBe(400);
+  });
+
   test('rejects a message over 2000 characters', async ({ request }) => {
     const response = await request.post('/api/contact', {
       data: { ...validMessage, message: 'a'.repeat(2001) },

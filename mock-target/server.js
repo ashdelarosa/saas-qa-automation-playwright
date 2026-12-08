@@ -6,6 +6,7 @@
 //
 // Start it with:  npm run mock   ->  http://localhost:3100
 
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
@@ -18,6 +19,31 @@ const PASSWORD = process.env.MOCK_PASSWORD || 'demo-password';
 const COOKIE = 'qm_session';
 const TIER_RANK = { free: 0, plus: 1, team: 2 };
 
+// ---------------------------------------------------------------------------
+// Fault switches: deliberately break Quillmate to prove the tests catch it
+// ---------------------------------------------------------------------------
+// Start the mock with MOCK_FAULTS set to one or more of these (comma-separated):
+//   gating         paid APIs stop checking the plan (menu and pages stay locked)
+//   price-drift    the plans API raises Plus to $14; the pricing page still says $12
+//   headers        drops Content-Security-Policy and X-Frame-Options
+//   contrast       locked menu items become pale grey (fails WCAG contrast)
+//   broken-link    the Features page gains a link to a page that does not exist
+//   contact-fixed  fixes known defect QM-001 (server now validates email format)
+const KNOWN_FAULTS = ['gating', 'price-drift', 'headers', 'contrast', 'broken-link', 'contact-fixed'];
+const FAULTS = new Set(
+  (process.env.MOCK_FAULTS || '')
+    .split(',')
+    .map((f) => f.trim())
+    .filter(Boolean)
+);
+for (const fault of FAULTS) {
+  if (!KNOWN_FAULTS.includes(fault)) {
+    console.error(`Unknown fault "${fault}". Known faults: ${KNOWN_FAULTS.join(', ')}`);
+    process.exit(1);
+  }
+}
+if (FAULTS.has('price-drift')) plans.find((p) => p.id === 'plus').priceMonthly = 14;
+
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json());
@@ -28,7 +54,7 @@ app.use(cookieParser('quillmate-demo-cookie-secret'));
 // Security headers: sent on every response
 // ---------------------------------------------------------------------------
 app.use((req, res, next) => {
-  res.set({
+  const headers = {
     'Content-Security-Policy':
       "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
@@ -37,7 +63,12 @@ app.use((req, res, next) => {
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  });
+  };
+  if (FAULTS.has('headers')) {
+    delete headers['Content-Security-Policy'];
+    delete headers['X-Frame-Options'];
+  }
+  res.set(headers);
   next();
 });
 
@@ -69,6 +100,7 @@ function requireLoginApi(req, res, next) {
 function requireTier(minTier) {
   return (req, res, next) => {
     if (TIER_RANK[req.user.tier] >= TIER_RANK[minTier]) return next();
+    if (FAULTS.has('gating') && req.originalUrl.startsWith('/api/')) return next();
     const plan = plans.find((p) => p.id === minTier);
     if (req.originalUrl.startsWith('/api/')) {
       return res.status(403).json({ error: 'Upgrade required', requiredPlan: minTier });
@@ -153,6 +185,20 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.get('/favicon.ico', (req, res) =>
   res.type('image/svg+xml').sendFile(path.join(__dirname, 'public', 'assets', 'favicon.svg'))
 );
+
+if (FAULTS.has('contrast')) {
+  app.get('/assets/styles.css', (req, res) => {
+    const css = fs.readFileSync(path.join(__dirname, 'public', 'assets', 'styles.css'), 'utf8');
+    res.type('text/css').send(`${css}\n.locked { color: #c8cdd2; }\n`);
+  });
+}
+
+if (FAULTS.has('broken-link')) {
+  app.get('/features', (req, res) => {
+    const html = fs.readFileSync(path.join(__dirname, 'public', 'features.html'), 'utf8');
+    res.type('html').send(html.replace('Available on all plans.</p>', '<a href="/docs/projects">Learn more</a></p>'));
+  });
+}
 
 // Clean URLs for the static pages: /pricing -> public/pricing.html
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
@@ -331,6 +377,9 @@ app.post('/api/contact', (req, res) => {
 
   if (!name || !String(name).trim()) errors.name = 'Name is required';
   if (!email || !String(email).trim()) errors.email = 'Email is required';
+  else if (FAULTS.has('contact-fixed') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim())) {
+    errors.email = 'Enter a valid email address';
+  }
   const text = String(message || '').trim();
   if (text.length < 10) errors.message = 'Message must be at least 10 characters';
   if (text.length > 2000) errors.message = 'Message must be 2000 characters or fewer';
@@ -349,4 +398,5 @@ app.use((req, res) => {
 
 app.listen(PORT, () => {
   console.log(`Quillmate running at http://localhost:${PORT}`);
+  if (FAULTS.size) console.log(`Faults switched on: ${[...FAULTS].join(', ')}`);
 });

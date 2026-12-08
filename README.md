@@ -25,6 +25,8 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 | Broken links | Same-site crawl of the public site and the signed-in app finds no broken links or missing assets | ✅ Done |
 | CI | Full suite runs on every push, pull request and weekly via GitHub Actions | ✅ Done |
 
+For the reasoning behind what is tested and how, see the [test strategy](docs/test-strategy.md).
+
 ## Entitlement matrix
 
 One table in [`test-data/entitlements.ts`](test-data/entitlements.ts) defines which plan unlocks which feature. Every entitlement test is generated from it, so adding a feature or changing a plan means editing one row, not rewriting tests.
@@ -78,6 +80,21 @@ The crawler starts at the homepage (logged out) and at the dashboard (logged in 
 ```
 
 Links to other sites are listed but not requested, so the crawl never depends on the outside world. The full list of checked URLs and their status codes is attached to the HTML report.
+
+## Fault switches: proving the tests catch bugs
+
+A passing suite only means something if it fails when the product breaks. Quillmate has built-in fault switches that break it on purpose, one per test area. Each command starts Quillmate with one fault switched on and runs the matching tests, which **should fail**:
+
+| Command | What breaks | Expected result |
+|---|---|---|
+| `npm run fault:gating` | Paid APIs stop checking the plan, but the menu and pages stay locked | Only the 5 request-replay tests fail; UI and direct-URL tests still pass |
+| `npm run fault:price-drift` | The plans API raises Plus to $14; the pricing page still says $12 | 1 fails: "pricing page shows $12, API says $14" |
+| `npm run fault:headers` | Content-Security-Policy and X-Frame-Options are dropped | 9 fail, naming each missing header |
+| `npm run fault:contrast` | Locked menu items turn pale grey | 2 fail with `[serious] color-contrast` |
+| `npm run fault:broken-link` | The Features page links to a page that does not exist | 1 fails: `404 /docs/projects (linked from /features)` |
+| `npm run fault:contact-fixed` | Known defect QM-001 is fixed | 3 fail with "Expected to fail, but passed", the signal to remove the marker |
+
+Stop any Quillmate you started yourself with `npm run mock` before running these, so Playwright starts a fresh one with the fault switched on.
 
 ## Continuous integration
 
@@ -154,7 +171,7 @@ The mock includes one **planted defect** for the test suite to track: the contac
 .
 ├── .github/workflows/  # CI: runs the suite on GitHub Actions
 ├── mock-target/        # Quillmate: the fictional product under test
-│   ├── server.js       # routes, login, tier gating, security headers, APIs
+│   ├── server.js       # routes, login, tier gating, security headers, APIs, fault switches
 │   ├── data/           # plans (prices) and demo users
 │   └── public/         # static marketing pages, styles and scripts
 ├── tests/              # Playwright test specs
@@ -170,6 +187,8 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   ├── accessibility.spec.ts
 │   └── broken-links.spec.ts
 ├── helpers/            # shared test helpers (axe scan, link crawler)
+├── docs/
+│   └── test-strategy.md  # scope, risks, approach, design techniques
 ├── test-data/          # shared test data: pages, users, header policy, entitlement matrix, contact cases
 ├── playwright.config.ts
 ├── package.json        # scripts and dependencies
