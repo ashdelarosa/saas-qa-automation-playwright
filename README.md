@@ -15,7 +15,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 | Area | What it proves | Status |
 |---|---|---|
 | Smoke | Key pages load and render without errors | ✅ Done |
-| Security headers | Expected HTTP security headers are present on every route | Planned |
+| Security headers | Expected HTTP security headers are present on every route, server details are hidden, and the session cookie is HttpOnly and SameSite | ✅ Done |
 | Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | Planned |
 | Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | Planned |
 | Contact form | Client- and server-side validation, plus a tracked known defect | Planned |
@@ -55,6 +55,7 @@ You don't need to start the mock first: Playwright starts Quillmate automaticall
 ```bash
 npm test              # full suite
 npm run test:smoke    # smoke tests only (tagged @smoke)
+npm run test:security # security header tests only (tagged @security)
 npm run test:headed   # watch the browser while tests run
 npm run report        # open the last HTML report
 ```
@@ -70,8 +71,9 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   ├── data/           # plans (prices) and demo users
 │   └── public/         # static marketing pages, styles and scripts
 ├── tests/              # Playwright test specs
-│   └── smoke.spec.ts
-├── test-data/          # shared test data: pages, demo users
+│   ├── smoke.spec.ts
+│   └── security-headers.spec.ts
+├── test-data/          # shared test data: pages, demo users, header policy
 ├── playwright.config.ts
 ├── package.json        # scripts and dependencies
 ├── tsconfig.json       # TypeScript settings for the tests

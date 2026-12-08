@@ -8,6 +8,7 @@
     "mock": "node mock-target/server.js",
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
+    "test:security": "playwright test --grep @security",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
