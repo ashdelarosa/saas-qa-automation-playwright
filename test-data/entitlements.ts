@@ -16,6 +16,7 @@ export type Feature = {
   heading: string; // main heading on that page
   minTier: Tier; // lowest plan that includes it
   api?: { method: 'GET' | 'POST'; path: string }; // server call behind the feature, if any
+  trigger?: string; // button that fires the API call (none = the page calls it on load)
 };
 
 export const features: Feature[] = [
@@ -27,6 +28,7 @@ export const features: Feature[] = [
     heading: 'Reports',
     minTier: 'plus',
     api: { method: 'POST', path: '/api/reports/export' },
+    trigger: 'Export CSV',
   },
   {
     label: 'Team',
@@ -41,6 +43,7 @@ export const features: Feature[] = [
     heading: 'API keys',
     minTier: 'team',
     api: { method: 'POST', path: '/api/keys' },
+    trigger: 'Create key',
   },
 ];
 

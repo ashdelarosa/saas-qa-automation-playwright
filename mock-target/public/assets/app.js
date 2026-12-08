@@ -19,3 +19,18 @@ if (keyButton) {
     status.textContent = response.ok ? `Key created: ${data.prefix}…` : `Could not create key: ${data.error}`;
   });
 }
+
+// The Team page loads its member list from the API, like a real app would
+const teamList = document.getElementById('team-list');
+if (teamList) {
+  fetch('/api/team/members')
+    .then((response) => response.json())
+    .then((data) => {
+      teamList.innerHTML = '';
+      for (const member of data.members || []) {
+        const item = document.createElement('li');
+        item.textContent = `${member.role === 'owner' ? 'Owner' : 'Member'}: ${member.email}`;
+        teamList.appendChild(item);
+      }
+    });
+}

@@ -263,7 +263,7 @@ app.get('/app/team', requireLoginPage, requireTier('team'), (req, res) => {
       req.user,
       `<h1>Team</h1>
        <p>Manage who can access this workspace.</p>
-       <ul data-testid="team-list"><li>Owner: ${escapeHtml(req.user.email)}</li></ul>`
+       <ul data-testid="team-list" id="team-list"><li>Loading members…</li></ul>`
     )
   );
 });

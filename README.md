@@ -16,7 +16,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 |---|---|---|
 | Smoke | Key pages load and render without errors | ✅ Done |
 | Security headers | Expected HTTP security headers are present on every route, server details are hidden, and the session cookie is HttpOnly and SameSite | ✅ Done |
-| Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | 🟡 Layer 1 (UI) done |
+| Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | ✅ Done |
 | Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | Planned |
 | Contact form | Client- and server-side validation, plus a tracked known defect | Planned |
 | Accessibility | WCAG 2.1 A/AA scan with axe-core | Planned |
@@ -38,8 +38,10 @@ One table in [`test-data/entitlements.ts`](test-data/entitlements.ts) defines wh
 Each feature is tested in three layers, because a feature hidden in the menu is not the same as a feature that is actually protected:
 
 1. **UI**: each tier sees working links for its features, and locked items with the required plan badge for the rest.
-2. **Direct URL**: opening a locked page's address directly is refused. *(coming next)*
-3. **Request replay**: a paid feature's API call, replayed with a lower tier's session, is rejected by the server. *(coming next)*
+2. **Direct URL**: opening a locked page's address directly is refused with a 403 and shows no content. Logged-out visitors are sent to login.
+3. **Request replay**: the test signs in on the lowest plan that includes a feature, uses it for real, and captures the exact API request the browser sends. It replays that request with each lower tier's session (must get 403) and with no session (must get 401). A control replay with the original session must still succeed, which proves the rejections come from gating, not from a broken replay.
+
+Why all three: if the server stopped checking plans on its APIs but the menu and pages stayed locked, layers 1 and 2 would still pass. Only layer 3 would catch it, because it is the only layer that goes around the UI the way an attacker would.
 
 ## Getting started
 
@@ -92,7 +94,9 @@ The mock includes one **planted defect** for the test suite to track: the contac
 ├── tests/              # Playwright test specs
 │   ├── auth.setup.ts   # logs in once per tier and saves the sessions
 │   ├── entitlements/
-│   │   └── ui.spec.ts
+│   │   ├── ui.spec.ts            # layer 1
+│   │   ├── direct-url.spec.ts    # layer 2
+│   │   └── request-replay.spec.ts # layer 3
 │   ├── smoke.spec.ts
 │   └── security-headers.spec.ts
 ├── test-data/          # shared test data: pages, users, header policy, entitlement matrix
