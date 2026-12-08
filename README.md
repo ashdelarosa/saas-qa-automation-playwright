@@ -19,7 +19,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 | Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | ✅ Done |
 | Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | ✅ Done |
 | Contact form | Client- and server-side validation, plus a tracked known defect | ✅ Done |
-| Accessibility | WCAG 2.1 A/AA scan with axe-core | Planned |
+| Accessibility | WCAG 2.2 A/AA scans with axe-core on every page and key states, plus keyboard and screen-reader checks axe cannot make | ✅ Done |
 | Broken links | Same-site crawl finds no broken links | Planned |
 | CI | Full suite runs on every push via GitHub Actions | Planned |
 
@@ -54,6 +54,18 @@ A customer must see the same price everywhere, and be charged that price. The pl
 | Checkout preview | Monthly price, currency and amount charged today |
 
 If someone updates a price in one place but not another (for example the API says $14 but the pricing page still says $12), the test names the plan and both values.
+
+## Accessibility
+
+Every public and app page is scanned with [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.2 levels A and AA, including the states users actually run into: the contact form showing errors, a failed login, a Free user's locked menu, and the upgrade-required page.
+
+Automated scans only catch part of WCAG, so a few behaviours are checked directly:
+
+- The skip link is the first thing a keyboard user reaches, and it jumps to the main content.
+- Form errors are part of each field's accessible description, so screen readers read them with the field.
+- The form's status message sits in a live region, so it is announced when it changes.
+
+A failing scan lists each violation with its severity, the rule, the exact elements, and a link to the fix guidance. The full axe results are attached to each test in the HTML report.
 
 ## Known defects
 
@@ -105,6 +117,7 @@ npm run test:security # security header tests only (tagged @security)
 npm run test:entitlements # entitlement tests only (tagged @entitlements)
 npm run test:pricing  # pricing consistency tests only (tagged @pricing)
 npm run test:contact  # contact form tests only (tagged @contact)
+npm run test:a11y     # accessibility tests only (tagged @a11y)
 npm run test:headed   # watch the browser while tests run
 npm run report        # open the last HTML report
 ```
@@ -128,7 +141,9 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   ├── smoke.spec.ts
 │   ├── security-headers.spec.ts
 │   ├── pricing-consistency.spec.ts
-│   └── contact-form.spec.ts
+│   ├── contact-form.spec.ts
+│   └── accessibility.spec.ts
+├── helpers/            # shared test helpers (axe scan and readable report)
 ├── test-data/          # shared test data: pages, users, header policy, entitlement matrix, contact cases
 ├── playwright.config.ts
 ├── package.json        # scripts and dependencies

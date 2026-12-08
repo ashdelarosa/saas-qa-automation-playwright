@@ -12,6 +12,7 @@
     "test:entitlements": "playwright test --grep @entitlements",
     "test:pricing": "playwright test --grep @pricing",
     "test:contact": "playwright test --grep @contact",
+    "test:a11y": "playwright test --grep @a11y",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
