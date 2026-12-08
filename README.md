@@ -14,7 +14,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 
 | Area | What it proves | Status |
 |---|---|---|
-| Smoke | Key pages load and render without errors | Planned |
+| Smoke | Key pages load and render without errors | ✅ Done |
 | Security headers | Expected HTTP security headers are present on every route | Planned |
 | Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | Planned |
 | Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | Planned |
@@ -48,6 +48,17 @@ Demo accounts (password: `demo-password`, set in `.env.example`):
 | `plus@quillmate.example` | Plus ($12) | Free features, plus Reports and CSV export |
 | `team@quillmate.example` | Team ($29) | Plus features, plus Team and API keys |
 
+### Run the tests
+
+You don't need to start the mock first: Playwright starts Quillmate automatically, runs the tests, and stops it afterwards.
+
+```bash
+npm test              # full suite
+npm run test:smoke    # smoke tests only (tagged @smoke)
+npm run test:headed   # watch the browser while tests run
+npm run report        # open the last HTML report
+```
+
 The mock includes one **planted defect** for the test suite to track: the contact endpoint does not validate the email format on the server (`QM-001`).
 
 ## Project structure
@@ -58,6 +69,10 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   ├── server.js       # routes, login, tier gating, security headers, APIs
 │   ├── data/           # plans (prices) and demo users
 │   └── public/         # static marketing pages, styles and scripts
+├── tests/              # Playwright test specs
+│   └── smoke.spec.ts
+├── test-data/          # shared test data: pages, demo users
+├── playwright.config.ts
 ├── package.json        # scripts and dependencies
 ├── tsconfig.json       # TypeScript settings for the tests
 └── .env.example        # optional overrides (port, base URL, demo password)

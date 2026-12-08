@@ -122,6 +122,7 @@ function appLayout(title, user, body) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title} | Quillmate</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/styles.css">
 </head>
 <body>
@@ -147,6 +148,11 @@ function appLayout(title, user, body) {
 // Public routes
 // ---------------------------------------------------------------------------
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+// Browsers request /favicon.ico on their own, even when a page links an icon
+app.get('/favicon.ico', (req, res) =>
+  res.type('image/svg+xml').sendFile(path.join(__dirname, 'public', 'assets', 'favicon.svg'))
+);
 
 // Clean URLs for the static pages: /pricing -> public/pricing.html
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
