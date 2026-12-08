@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
+playwright/.auth/
+
+# Local config and private files
+.env
+.denylist
+
+# OS / editor
+.DS_Store
+Thumbs.db
