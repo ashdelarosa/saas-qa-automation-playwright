@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks a commit whose files contain a term from the private .denylist
+# GUI apps may not see Node from Homebrew or nvm, so look there too
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+if ! command -v node >/dev/null 2>&1 && [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh" >/dev/null 2>&1; fi
+if ! command -v node >/dev/null 2>&1; then
+  echo "sanitize-check: Node.js not found, so the commit was blocked. Run 'npm run sanitize-check' in a terminal."
+  exit 1
+fi
+exec node scripts/sanitize-check.js --staged

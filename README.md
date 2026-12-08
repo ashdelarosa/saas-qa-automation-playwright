@@ -107,6 +107,16 @@ Stop any Quillmate you started yourself with `npm run mock` before running these
 
 The badge at the top of this page shows the result of the latest run on `main`.
 
+## Sanitization guard
+
+This repo mirrors work on a confidential product, so nothing identifying it may ever be committed. A guard checks for confidential terms (the real product name, domain, routes, prices and emails) using a private list that never enters the repo:
+
+- **Locally**, the terms live in a `.denylist` file in the repo root, one per line, which git ignores. Git hooks in [`.githooks/`](.githooks) run on every commit, including commits made from an editor's Source Control button, and **block the commit** if a staged file, a file name or the commit message contains a term. `npm install` switches the hooks on.
+- **In CI**, the same terms are stored as the `DENYLIST` repository secret, and every run scans all files and the full commit history. CI logs show only the term's number, never the term itself.
+- **On demand**, `npm run sanitize-check` scans every file in the repo and every commit message.
+
+Anyone who clones the repo has no denylist, so the guard simply reports that there is nothing to check and never gets in the way.
+
 ## Known defects
 
 Open defects stay visible in the suite instead of being skipped or deleted.
@@ -161,6 +171,7 @@ npm run test:a11y     # accessibility tests only (tagged @a11y)
 npm run test:links    # broken-link crawl only (tagged @links)
 npm run test:headed   # watch the browser while tests run
 npm run report        # open the last HTML report
+npm run sanitize-check # scan for confidential terms (needs a private .denylist)
 ```
 
 The mock includes one **planted defect** for the test suite to track: the contact endpoint does not validate the email format on the server (`QM-001`).
@@ -186,6 +197,8 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   ├── contact-form.spec.ts
 │   ├── accessibility.spec.ts
 │   └── broken-links.spec.ts
+├── .githooks/          # pre-commit and commit-msg hooks for the sanitization guard
+├── scripts/            # sanitize-check.js
 ├── helpers/            # shared test helpers (axe scan, link crawler)
 ├── docs/
 │   └── test-strategy.md  # scope, risks, approach, design techniques

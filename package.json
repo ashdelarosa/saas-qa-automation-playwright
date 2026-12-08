@@ -17,12 +17,14 @@
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
+    "sanitize-check": "node scripts/sanitize-check.js",
     "fault:gating": "cross-env MOCK_FAULTS=gating playwright test --grep @entitlements",
     "fault:price-drift": "cross-env MOCK_FAULTS=price-drift playwright test --grep @pricing",
     "fault:headers": "cross-env MOCK_FAULTS=headers playwright test --grep @security",
     "fault:contrast": "cross-env MOCK_FAULTS=contrast playwright test --grep @a11y",
     "fault:broken-link": "cross-env MOCK_FAULTS=broken-link playwright test --grep @links",
-    "fault:contact-fixed": "cross-env MOCK_FAULTS=contact-fixed playwright test --grep @contact"
+    "fault:contact-fixed": "cross-env MOCK_FAULTS=contact-fixed playwright test --grep @contact",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
