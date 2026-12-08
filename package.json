@@ -10,6 +10,7 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:security": "playwright test --grep @security",
     "test:entitlements": "playwright test --grep @entitlements",
+    "test:pricing": "playwright test --grep @pricing",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"

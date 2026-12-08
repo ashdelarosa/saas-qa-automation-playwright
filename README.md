@@ -17,7 +17,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 | Smoke | Key pages load and render without errors | ✅ Done |
 | Security headers | Expected HTTP security headers are present on every route, server details are hidden, and the session cookie is HttpOnly and SameSite | ✅ Done |
 | Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | ✅ Done |
-| Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | Planned |
+| Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | ✅ Done |
 | Contact form | Client- and server-side validation, plus a tracked known defect | Planned |
 | Accessibility | WCAG 2.1 A/AA scan with axe-core | Planned |
 | Broken links | Same-site crawl finds no broken links | Planned |
@@ -42,6 +42,18 @@ Each feature is tested in three layers, because a feature hidden in the menu is 
 3. **Request replay**: the test signs in on the lowest plan that includes a feature, uses it for real, and captures the exact API request the browser sends. It replays that request with each lower tier's session (must get 403) and with no session (must get 401). A control replay with the original session must still succeed, which proves the rejections come from gating, not from a broken replay.
 
 Why all three: if the server stopped checking plans on its APIs but the menu and pages stayed locked, layers 1 and 2 would still pass. Only layer 3 would catch it, because it is the only layer that goes around the UI the way an attacker would.
+
+## Pricing consistency
+
+A customer must see the same price everywhere, and be charged that price. The plans API is treated as the source of truth, and every place that shows or charges a price is compared against it:
+
+| Where the price appears | Checked against the API |
+|---|---|
+| Public pricing page | Plan name and monthly price, for every plan |
+| In-app upgrade screen (Billing) | Every upgrade offered to Free and Plus users |
+| Checkout preview | Monthly price, currency and amount charged today |
+
+If someone updates a price in one place but not another (for example the API says $14 but the pricing page still says $12), the test names the plan and both values.
 
 ## Getting started
 
@@ -77,6 +89,7 @@ npm test              # full suite
 npm run test:smoke    # smoke tests only (tagged @smoke)
 npm run test:security # security header tests only (tagged @security)
 npm run test:entitlements # entitlement tests only (tagged @entitlements)
+npm run test:pricing  # pricing consistency tests only (tagged @pricing)
 npm run test:headed   # watch the browser while tests run
 npm run report        # open the last HTML report
 ```
@@ -98,7 +111,8 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   │   ├── direct-url.spec.ts    # layer 2
 │   │   └── request-replay.spec.ts # layer 3
 │   ├── smoke.spec.ts
-│   └── security-headers.spec.ts
+│   ├── security-headers.spec.ts
+│   └── pricing-consistency.spec.ts
 ├── test-data/          # shared test data: pages, users, header policy, entitlement matrix
 ├── playwright.config.ts
 ├── package.json        # scripts and dependencies
