@@ -18,7 +18,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 | Security headers | Expected HTTP security headers are present on every route, server details are hidden, and the session cookie is HttpOnly and SameSite | ✅ Done |
 | Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | ✅ Done |
 | Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | ✅ Done |
-| Contact form | Client- and server-side validation, plus a tracked known defect | Planned |
+| Contact form | Client- and server-side validation, plus a tracked known defect | ✅ Done |
 | Accessibility | WCAG 2.1 A/AA scan with axe-core | Planned |
 | Broken links | Same-site crawl finds no broken links | Planned |
 | CI | Full suite runs on every push via GitHub Actions | Planned |
@@ -55,6 +55,20 @@ A customer must see the same price everywhere, and be charged that price. The pl
 
 If someone updates a price in one place but not another (for example the API says $14 but the pricing page still says $12), the test names the plan and both values.
 
+## Known defects
+
+Open defects stay visible in the suite instead of being skipped or deleted.
+
+| ID | Area | Summary | Status | Tracked by |
+|---|---|---|---|---|
+| QM-001 | Contact API | The server accepts invalid email formats when the browser's form validation is bypassed | Open | 3 tests in [`contact-form.spec.ts`](tests/contact-form.spec.ts) marked `test.fail()` |
+
+How the pattern works:
+
+- A test for a known defect still runs on every build. It is marked `test.fail()` and annotated with the defect ID.
+- While the bug exists, the test fails as expected, so CI stays green. In the test list these show ✘ but are counted as passed.
+- When the bug is fixed, the test reports **"Expected to fail, but passed"** and the build goes red. That is the signal to remove the marker and close the defect. A fix can never go unnoticed, and a known bug can never hide behind a skipped test.
+
 ## Getting started
 
 Requirements: [Node.js](https://nodejs.org/) 20 or newer.
@@ -90,6 +104,7 @@ npm run test:smoke    # smoke tests only (tagged @smoke)
 npm run test:security # security header tests only (tagged @security)
 npm run test:entitlements # entitlement tests only (tagged @entitlements)
 npm run test:pricing  # pricing consistency tests only (tagged @pricing)
+npm run test:contact  # contact form tests only (tagged @contact)
 npm run test:headed   # watch the browser while tests run
 npm run report        # open the last HTML report
 ```
@@ -112,8 +127,9 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   │   └── request-replay.spec.ts # layer 3
 │   ├── smoke.spec.ts
 │   ├── security-headers.spec.ts
-│   └── pricing-consistency.spec.ts
-├── test-data/          # shared test data: pages, users, header policy, entitlement matrix
+│   ├── pricing-consistency.spec.ts
+│   └── contact-form.spec.ts
+├── test-data/          # shared test data: pages, users, header policy, entitlement matrix, contact cases
 ├── playwright.config.ts
 ├── package.json        # scripts and dependencies
 ├── tsconfig.json       # TypeScript settings for the tests
