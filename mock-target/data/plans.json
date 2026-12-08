@@ -1,0 +1,23 @@
+[
+  {
+    "id": "free",
+    "name": "Free",
+    "priceMonthly": 0,
+    "currency": "USD",
+    "features": ["Projects", "Billing"]
+  },
+  {
+    "id": "plus",
+    "name": "Plus",
+    "priceMonthly": 12,
+    "currency": "USD",
+    "features": ["Projects", "Billing", "Reports", "Report export"]
+  },
+  {
+    "id": "team",
+    "name": "Team",
+    "priceMonthly": 29,
+    "currency": "USD",
+    "features": ["Projects", "Billing", "Reports", "Report export", "Team", "API keys"]
+  }
+]

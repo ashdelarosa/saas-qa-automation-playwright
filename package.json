@@ -5,6 +5,7 @@
   "description": "Playwright + TypeScript QA automation portfolio, run against a bundled mock SaaS (Quillmate).",
   "license": "MIT",
   "scripts": {
+    "mock": "node mock-target/server.js",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",

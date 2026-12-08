@@ -32,10 +32,32 @@ npm install
 npx playwright install chromium
 ```
 
+### Run the Quillmate mock site
+
+```bash
+npm run mock
+```
+
+Open `http://localhost:3100` in your browser. Press `Ctrl + C` in the terminal to stop it.
+
+Demo accounts (password: `demo-password`, set in `.env.example`):
+
+| Account | Plan | Can access |
+|---|---|---|
+| `free@quillmate.example` | Free ($0) | Dashboard, Projects, Billing |
+| `plus@quillmate.example` | Plus ($12) | Free features, plus Reports and CSV export |
+| `team@quillmate.example` | Team ($29) | Plus features, plus Team and API keys |
+
+The mock includes one **planted defect** for the test suite to track: the contact endpoint does not validate the email format on the server (`QM-001`).
+
 ## Project structure
 
 ```
 .
+├── mock-target/        # Quillmate: the fictional product under test
+│   ├── server.js       # routes, login, tier gating, security headers, APIs
+│   ├── data/           # plans (prices) and demo users
+│   └── public/         # static marketing pages, styles and scripts
 ├── package.json        # scripts and dependencies
 ├── tsconfig.json       # TypeScript settings for the tests
 └── .env.example        # optional overrides (port, base URL, demo password)

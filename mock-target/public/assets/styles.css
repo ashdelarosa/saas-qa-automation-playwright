@@ -1,0 +1,29 @@
+/* Quillmate mock styles: plain, readable, WCAG AA contrast */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #1f2933; background: #fff; line-height: 1.5; }
+a { color: #0b5cad; }
+.skip-link { position: absolute; left: -999px; top: 0; background: #fff; padding: 0.5rem; }
+.skip-link:focus { left: 0.5rem; }
+.site-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 2rem; border-bottom: 1px solid #d9dee3; }
+.logo { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: #1f2933; }
+.site-nav, .app-nav, .site-footer ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+main { padding: 2rem; max-width: 60rem; }
+.button, button { display: inline-block; background: #0b5cad; color: #fff; border: 0; border-radius: 4px; padding: 0.5rem 1rem; font: inherit; text-decoration: none; cursor: pointer; }
+.site-footer { padding: 1rem 2rem; border-top: 1px solid #d9dee3; color: #52606d; }
+.plans, .upgrade-options { list-style: none; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+.plan, .upgrade-option { border: 1px solid #d9dee3; border-radius: 6px; padding: 1rem; min-width: 12rem; }
+.price { font-size: 1.5rem; font-weight: 700; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-weight: 600; }
+.field input, .field textarea { width: 100%; max-width: 30rem; padding: 0.5rem; border: 1px solid #7b8794; border-radius: 4px; font: inherit; }
+.error { color: #b42318; min-height: 1.5em; margin: 0.25rem 0 0; }
+.app-shell { display: flex; }
+.app-shell nav { padding: 2rem 1rem; border-right: 1px solid #d9dee3; min-width: 12rem; }
+.app-nav { flex-direction: column; }
+.account { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.account form { margin: 0; }
+.locked { color: #52606d; }
+.badge { font-size: 0.75rem; border: 1px solid #52606d; border-radius: 4px; padding: 0 0.25rem; }
+table { border-collapse: collapse; margin: 1rem 0; }
+th, td { border: 1px solid #d9dee3; padding: 0.5rem 0.75rem; text-align: left; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

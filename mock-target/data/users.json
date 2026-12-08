@@ -1,0 +1,5 @@
+[
+  { "email": "free@quillmate.example", "name": "Fran Free", "tier": "free" },
+  { "email": "plus@quillmate.example", "name": "Pat Plus", "tier": "plus" },
+  { "email": "team@quillmate.example", "name": "Terry Team", "tier": "team" }
+]
