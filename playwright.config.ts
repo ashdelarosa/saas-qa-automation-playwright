@@ -10,6 +10,7 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   workers: isCI ? 2 : undefined,
+  globalTimeout: 60 * 60 * 1000, // one hour; the report is still written if a run hangs
   reporter: [['list'], ['html', { open: isCI ? 'never' : 'on-failure' }]],
 
   use: {

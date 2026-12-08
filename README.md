@@ -1,5 +1,7 @@
 # SaaS QA Automation with Playwright
 
+[![Playwright tests](https://github.com/ashdelarosa/saas-qa-automation-playwright/actions/workflows/playwright.yml/badge.svg)](https://github.com/ashdelarosa/saas-qa-automation-playwright/actions/workflows/playwright.yml)
+
 End-to-end QA automation for a subscription SaaS, written in Playwright + TypeScript and run against **Quillmate**, a small mock product bundled in this repo.
 
 ## About this project
@@ -21,7 +23,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 | Contact form | Client- and server-side validation, plus a tracked known defect | ✅ Done |
 | Accessibility | WCAG 2.2 A/AA scans with axe-core on every page and key states, plus keyboard and screen-reader checks axe cannot make | ✅ Done |
 | Broken links | Same-site crawl of the public site and the signed-in app finds no broken links or missing assets | ✅ Done |
-| CI | Full suite runs on every push via GitHub Actions | Planned |
+| CI | Full suite runs on every push, pull request and weekly via GitHub Actions | ✅ Done |
 
 ## Entitlement matrix
 
@@ -76,6 +78,17 @@ The crawler starts at the homepage (logged out) and at the dashboard (logged in 
 ```
 
 Links to other sites are listed but not requested, so the crawl never depends on the outside world. The full list of checked URLs and their status codes is attached to the HTML report.
+
+## Continuous integration
+
+[GitHub Actions](.github/workflows/playwright.yml) runs the full suite on every push and pull request to `main`, once a week to catch problems from dependency updates, and on demand from the Actions tab. Each run:
+
+1. Installs the exact dependency versions from `package-lock.json`
+2. Type-checks the test code
+3. Installs Chromium and runs every test against a fresh Quillmate instance
+4. Uploads the HTML report as a downloadable artifact (kept for 30 days), even when tests fail
+
+The badge at the top of this page shows the result of the latest run on `main`.
 
 ## Known defects
 
@@ -139,6 +152,7 @@ The mock includes one **planted defect** for the test suite to track: the contac
 
 ```
 .
+├── .github/workflows/  # CI: runs the suite on GitHub Actions
 ├── mock-target/        # Quillmate: the fictional product under test
 │   ├── server.js       # routes, login, tier gating, security headers, APIs
 │   ├── data/           # plans (prices) and demo users
