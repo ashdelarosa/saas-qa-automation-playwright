@@ -20,7 +20,7 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 | Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | ✅ Done |
 | Contact form | Client- and server-side validation, plus a tracked known defect | ✅ Done |
 | Accessibility | WCAG 2.2 A/AA scans with axe-core on every page and key states, plus keyboard and screen-reader checks axe cannot make | ✅ Done |
-| Broken links | Same-site crawl finds no broken links | Planned |
+| Broken links | Same-site crawl of the public site and the signed-in app finds no broken links or missing assets | ✅ Done |
 | CI | Full suite runs on every push via GitHub Actions | Planned |
 
 ## Entitlement matrix
@@ -66,6 +66,16 @@ Automated scans only catch part of WCAG, so a few behaviours are checked directl
 - The form's status message sits in a live region, so it is announced when it changes.
 
 A failing scan lists each violation with its severity, the rule, the exact elements, and a link to the fix guidance. The full axe results are attached to each test in the HTML report.
+
+## Broken-link crawl
+
+The crawler starts at the homepage (logged out) and at the dashboard (logged in as a Team user, who can open every app page). It follows every same-site link and asset: pages, stylesheets, scripts and icons. Each URL is requested once, and anything returning 400 or above fails the test with the pages that link to it, for example:
+
+```
+404 /docs/projects (linked from /features)
+```
+
+Links to other sites are listed but not requested, so the crawl never depends on the outside world. The full list of checked URLs and their status codes is attached to the HTML report.
 
 ## Known defects
 
@@ -118,6 +128,7 @@ npm run test:entitlements # entitlement tests only (tagged @entitlements)
 npm run test:pricing  # pricing consistency tests only (tagged @pricing)
 npm run test:contact  # contact form tests only (tagged @contact)
 npm run test:a11y     # accessibility tests only (tagged @a11y)
+npm run test:links    # broken-link crawl only (tagged @links)
 npm run test:headed   # watch the browser while tests run
 npm run report        # open the last HTML report
 ```
@@ -142,8 +153,9 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   ├── security-headers.spec.ts
 │   ├── pricing-consistency.spec.ts
 │   ├── contact-form.spec.ts
-│   └── accessibility.spec.ts
-├── helpers/            # shared test helpers (axe scan and readable report)
+│   ├── accessibility.spec.ts
+│   └── broken-links.spec.ts
+├── helpers/            # shared test helpers (axe scan, link crawler)
 ├── test-data/          # shared test data: pages, users, header policy, entitlement matrix, contact cases
 ├── playwright.config.ts
 ├── package.json        # scripts and dependencies
