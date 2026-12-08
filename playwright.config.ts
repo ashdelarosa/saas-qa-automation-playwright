@@ -19,9 +19,15 @@ export default defineConfig({
   },
 
   projects: [
+    // Logs in once per tier and saves the sessions used by entitlement tests
+    {
+      name: 'setup',
+      testMatch: /auth\.setup\.ts/,
+    },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
     },
   ],
 

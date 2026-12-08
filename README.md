@@ -16,12 +16,30 @@ Quillmate is a fictional AI writing assistant with three tiers (Free, Plus, Team
 |---|---|---|
 | Smoke | Key pages load and render without errors | ✅ Done |
 | Security headers | Expected HTTP security headers are present on every route, server details are hidden, and the session cookie is HttpOnly and SameSite | ✅ Done |
-| Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | Planned |
+| Entitlements (3 layers) | Paid features are gated in the UI, by direct URL, and on the server (request replay) | 🟡 Layer 1 (UI) done |
 | Pricing consistency | Prices match across the pricing page, API, checkout and upgrade screen | Planned |
 | Contact form | Client- and server-side validation, plus a tracked known defect | Planned |
 | Accessibility | WCAG 2.1 A/AA scan with axe-core | Planned |
 | Broken links | Same-site crawl finds no broken links | Planned |
 | CI | Full suite runs on every push via GitHub Actions | Planned |
+
+## Entitlement matrix
+
+One table in [`test-data/entitlements.ts`](test-data/entitlements.ts) defines which plan unlocks which feature. Every entitlement test is generated from it, so adding a feature or changing a plan means editing one row, not rewriting tests.
+
+| Feature | Free | Plus | Team |
+|---|:-:|:-:|:-:|
+| Projects | ✅ | ✅ | ✅ |
+| Billing | ✅ | ✅ | ✅ |
+| Reports and CSV export | 🔒 | ✅ | ✅ |
+| Team | 🔒 | 🔒 | ✅ |
+| API keys | 🔒 | 🔒 | ✅ |
+
+Each feature is tested in three layers, because a feature hidden in the menu is not the same as a feature that is actually protected:
+
+1. **UI**: each tier sees working links for its features, and locked items with the required plan badge for the rest.
+2. **Direct URL**: opening a locked page's address directly is refused. *(coming next)*
+3. **Request replay**: a paid feature's API call, replayed with a lower tier's session, is rejected by the server. *(coming next)*
 
 ## Getting started
 
@@ -56,6 +74,7 @@ You don't need to start the mock first: Playwright starts Quillmate automaticall
 npm test              # full suite
 npm run test:smoke    # smoke tests only (tagged @smoke)
 npm run test:security # security header tests only (tagged @security)
+npm run test:entitlements # entitlement tests only (tagged @entitlements)
 npm run test:headed   # watch the browser while tests run
 npm run report        # open the last HTML report
 ```
@@ -71,9 +90,12 @@ The mock includes one **planted defect** for the test suite to track: the contac
 │   ├── data/           # plans (prices) and demo users
 │   └── public/         # static marketing pages, styles and scripts
 ├── tests/              # Playwright test specs
+│   ├── auth.setup.ts   # logs in once per tier and saves the sessions
+│   ├── entitlements/
+│   │   └── ui.spec.ts
 │   ├── smoke.spec.ts
 │   └── security-headers.spec.ts
-├── test-data/          # shared test data: pages, demo users, header policy
+├── test-data/          # shared test data: pages, users, header policy, entitlement matrix
 ├── playwright.config.ts
 ├── package.json        # scripts and dependencies
 ├── tsconfig.json       # TypeScript settings for the tests
